@@ -230,17 +230,17 @@ class ReferenceMotion():
                     object_ref = self.reference['object'][ind] if self.object_horizon>1 else self.reference['object'][0]
             else:
                 # Linearly interpolate between frames to get references
-                # ref[time] = blend(ref[ind] + (1-blend)*ref[ind_next])
                 print(f"Direct frame reference not found at {time} sec. Attempting linear blend between two frames [{ind},{ind_next}]")
-                blend = time - self.reference['time'][ind]/(self.reference['time'][ind_next]-self.reference['time'][ind])
+                start_time = self.reference['time'][ind]
+                blend = (time - start_time) / (self.reference['time'][ind_next] - start_time)
 
                 # robot motion
                 if self.robot_horizon>1:
-                    robot_ref = (1.0-blend)**self.reference['robot'][ind]+blend*self.reference['robot'][ind_next]
+                    robot_ref = (1.0-blend)*self.reference['robot'][ind]+blend*self.reference['robot'][ind_next]
                     if self.reference['robot_vel'] is None:
                         robot_vel_ref = None
                     else:
-                        robot_vel_ref = (1.0-blend)**self.reference['robot_vel'][ind]+blend*self.reference['robot_vel'][ind_next]
+                        robot_vel_ref = (1.0-blend)*self.reference['robot_vel'][ind]+blend*self.reference['robot_vel'][ind_next]
                 else:
                     robot_ref = self.reference['robot'][0]
                     robot_vel_ref = None if self.reference['robot_vel'] is None else self.reference['robot_vel'][0]
